@@ -9,8 +9,9 @@ const ProjectsContext = createContext(null);
 
 // starter data so the table isn't empty
 const sampleProjects = [
-  { id: 25, title: "A Foo Proj", description: "Fooey" },
-  { id: 26, title: "A Baz Project", description: "Bazzy" },
+  { id: 1, title: "Plant Watering Tracker", description: "Reminders so my plants stop dying" },
+  { id: 2, title: "Road Trip Planner", description: "Stops, snacks, and playlists" },
+  { id: 3, title: "Recipe Box", description: "All my go-to recipes in one place" },
 ];
 
 // wrap the app in this (done in main.jsx) so every page can get to the projects

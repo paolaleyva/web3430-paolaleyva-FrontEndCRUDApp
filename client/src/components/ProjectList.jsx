@@ -41,13 +41,13 @@ export default function ProjectList() {
                 ))}
                 <td>
                   {/* goes to /project/<id> and the form loads that project */}
-                  <button type="button" onClick={() => navigate(`/project/${project.id}`)}>
+                  <button type="button" className="edit-btn" onClick={() => navigate(`/project/${project.id}`)}>
                     Edit
                   </button>
                 </td>
                 <td>
                   {/* arrow function so it only runs on click, not on every render */}
-                  <button type="button" onClick={() => deleteProject(project.id)}>
+                  <button type="button" className="delete-btn" onClick={() => deleteProject(project.id)}>
                     Delete
                   </button>
                 </td>

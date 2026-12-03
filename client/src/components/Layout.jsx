@@ -1,4 +1,4 @@
-import { Link, Outlet } from "react-router-dom";
+import { NavLink, Outlet } from "react-router-dom";
 
 // the frame that shows on every page: title, nav, current page, footer
 export default function Layout() {
@@ -9,13 +9,15 @@ export default function Layout() {
       </header>
 
       <header className="App-header">
-        {/* using Link instead of <a> so the page doesn't fully reload
-            (a full reload would wipe out the projects since they're only in state) */}
+        {/* NavLink = Link but it adds an "active" class to the current page's link
+            (used in index.css to highlight it). no full page reload either, which
+            matters because a reload would wipe out the projects since they're only in state */}
         <nav aria-label="Main">
           <ul>
-            <li><Link to="/">Home</Link></li>
-            <li><Link to="/list">Project List</Link></li>
-            <li><Link to="/about">About</Link></li>
+            {/* `end` so Home is only active on exactly "/" (otherwise it matches every page) */}
+            <li><NavLink to="/" end>Home</NavLink></li>
+            <li><NavLink to="/list">Project List</NavLink></li>
+            <li><NavLink to="/about">About</NavLink></li>
           </ul>
         </nav>
       </header>

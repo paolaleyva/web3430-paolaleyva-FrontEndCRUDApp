@@ -24,6 +24,27 @@ export async function getProjects() {
   return handleResponse(response);
 }
 
+// POST a new project as JSON
+// the server only sends back { success, message, _id } - not the whole project
+export async function createProject(project) {
+  const response = await fetch(BASE_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" }, // tells express it's JSON
+    body: JSON.stringify(project),
+  });
+  return handleResponse(response);
+}
+
+// PUT updated fields for one project - needs the MongoDB _id in the URL
+export async function updateProject(_id, project) {
+  const response = await fetch(`${BASE_URL}/${_id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(project),
+  });
+  return handleResponse(response);
+}
+
 // DELETE one project - needs the MongoDB _id in the URL
 export async function deleteProject(_id) {
   const response = await fetch(`${BASE_URL}/${_id}`, { method: "DELETE" });

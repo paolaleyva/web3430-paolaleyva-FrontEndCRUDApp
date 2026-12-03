@@ -30,19 +30,30 @@ export function ProjectsProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
-  // add a project - spread into a NEW array, never push into state directly
-  // (React won't notice the change if you mutate the old array)
-  function addProject(newProject) {
-    setProjects((prevProjects) => [...prevProjects, newProject]);
+  // add: save to the server first, then add to state.
+  // the server only returns the new _id, so stick it on the project ourselves
+  // (need it later for edit/delete). throws if it fails so the form can show an error
+  async function addProject(newProject) {
+    const { _id, ...fields } = newProject; // don't send an _id for a new project
+    const result = await projectsApi.createProject(fields);
+    // spread into a NEW array, never push into state directly
+    // (React won't notice the change if you mutate the old array)
+    setProjects((prevProjects) => [...prevProjects, { ...fields, _id: result._id }]);
   }
 
+  // update: save to the server first, then update state.
   // map over everything, swap in the new values for the one with a matching id,
   // leave the rest alone
-  function updateProject(id, updatedFields) {
+  async function updateProject(id, updatedFields) {
+    const project = getProjectById(id);
+    if (!project) return;
+
+    // only send the real fields (not _id / __v that mongo added)
+    const { _id, __v, ...fields } = { ...project, ...updatedFields };
+    await projectsApi.updateProject(project._id, fields);
+
     setProjects((prevProjects) =>
-      prevProjects.map((project) =>
-        String(project.id) === String(id) ? { ...project, ...updatedFields } : project
-      )
+      prevProjects.map((p) => (String(p.id) === String(id) ? { ...p, ...fields } : p))
     );
   }
 

@@ -51,6 +51,8 @@ function ProjectFormFields({ isEditing, id, initialData }) {
   const navigate = useNavigate();
   const { addProject, updateProject } = useProjects();
   const [formData, setFormData] = useState(initialData);
+  const [saving, setSaving] = useState(false); // disables Submit so you can't double-click it
+  const [saveError, setSaveError] = useState(null);
 
   // one handler for all inputs - works because each input's name
   // matches a key in formData (title, description, etc.)
@@ -59,16 +61,25 @@ function ProjectFormFields({ isEditing, id, initialData }) {
     setFormData((previous) => ({ ...previous, [name]: value }));
   }
 
-  function handleSubmit(event) {
+  // async because saving goes to the server now - wait for it to finish
+  // before going back to the table, and stay on the form if it fails
+  async function handleSubmit(event) {
     event.preventDefault(); // stop the page from reloading on submit
+    setSaving(true);
+    setSaveError(null);
 
-    if (isEditing) {
-      updateProject(id, formData);
-    } else {
-      addProject(formData);
+    try {
+      if (isEditing) {
+        await updateProject(id, formData);
+      } else {
+        await addProject(formData);
+      }
+      navigate("/list"); // back to the table
+    } catch (err) {
+      console.error(err);
+      setSaveError("Couldn't save the project. Is the backend server running?");
+      setSaving(false);
     }
-
-    navigate("/list"); // back to the table
   }
 
   return (
@@ -91,7 +102,11 @@ function ProjectFormFields({ isEditing, id, initialData }) {
           </div>
         ))}
 
-        <button type="submit">Submit</button>
+        {saveError && <p className="error">{saveError}</p>}
+
+        <button type="submit" disabled={saving}>
+          {saving ? "Saving..." : "Submit"}
+        </button>
       </form>
     </section>
   );

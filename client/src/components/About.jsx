@@ -8,8 +8,9 @@ export default function About() {
         and delete projects from the Project List page.
       </p>
       <p>
-        Built with React, React Router, and Vite. Right now the data only lives
-        in the browser, so refreshing the page resets the list.
+        Built with React, React Router, and Vite. Projects are saved in a
+        MongoDB database through a Node/Express API, so they stick around even
+        after a refresh.
       </p>
     </section>
   );

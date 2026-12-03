@@ -23,3 +23,9 @@ export async function getProjects() {
   const response = await fetch(BASE_URL);
   return handleResponse(response);
 }
+
+// DELETE one project - needs the MongoDB _id in the URL
+export async function deleteProject(_id) {
+  const response = await fetch(`${BASE_URL}/${_id}`, { method: "DELETE" });
+  return handleResponse(response);
+}

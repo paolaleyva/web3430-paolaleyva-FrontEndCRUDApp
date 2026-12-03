@@ -46,11 +46,22 @@ export function ProjectsProvider({ children }) {
     );
   }
 
-  // filter keeps everything EXCEPT the one we're deleting
-  function deleteProject(id) {
-    setProjects((prevProjects) =>
-      prevProjects.filter((project) => String(project.id) !== String(id))
-    );
+  // delete on the server FIRST, then remove it from state.
+  // that way if the server call fails, the table doesn't lie about it
+  async function deleteProject(id) {
+    const project = getProjectById(id);
+    if (!project) return;
+
+    try {
+      await projectsApi.deleteProject(project._id); // server wants _id, not our id
+      // filter keeps everything EXCEPT the one we deleted
+      setProjects((prevProjects) =>
+        prevProjects.filter((p) => String(p.id) !== String(id))
+      );
+    } catch (err) {
+      console.error(err);
+      setError("Couldn't delete that project. Is the backend server running?");
+    }
   }
 
   // used by the edit form to load a project

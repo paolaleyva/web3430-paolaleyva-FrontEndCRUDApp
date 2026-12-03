@@ -1,22 +1,34 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import * as projectsApi from "../api/projectsApi";
 
 // Context = shared state any page can use without passing props down manually.
 // Usage in a component:
 //   const { projects, addProject, updateProject, deleteProject } = useProjects();
-// Everything is just in useState (no backend), so a refresh resets it.
+// projects get loaded from the backend (MongoDB) when the app starts,
+// so they stick around after a refresh now.
 
 const ProjectsContext = createContext(null);
 
-// starter data so the table isn't empty
-const sampleProjects = [
-  { id: 1, title: "Plant Watering Tracker", description: "Reminders so my plants stop dying" },
-  { id: 2, title: "Road Trip Planner", description: "Stops, snacks, and playlists" },
-  { id: 3, title: "Recipe Box", description: "All my go-to recipes in one place" },
-];
-
 // wrap the app in this (done in main.jsx) so every page can get to the projects
 export function ProjectsProvider({ children }) {
-  const [projects, setProjects] = useState(sampleProjects);
+  const [projects, setProjects] = useState([]); // starts empty until the API answers
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // useEffect with an empty [] runs once after the first render -> load from the API.
+  // can't just call fetch in the component body because setProjects causes a
+  // re-render, which would fetch again, which re-renders... infinite loop
+  // (note: StrictMode runs this twice in dev on purpose, so you'll see 2 GETs - that's fine)
+  useEffect(() => {
+    projectsApi
+      .getProjects()
+      .then((data) => setProjects(data))
+      .catch((err) => {
+        console.error(err);
+        setError("Couldn't load projects. Is the backend server running?");
+      })
+      .finally(() => setLoading(false));
+  }, []);
 
   // add a project - spread into a NEW array, never push into state directly
   // (React won't notice the change if you mutate the old array)
@@ -47,7 +59,15 @@ export function ProjectsProvider({ children }) {
     return projects.find((project) => String(project.id) === String(id));
   }
 
-  const value = { projects, addProject, updateProject, deleteProject, getProjectById };
+  const value = {
+    projects,
+    loading,
+    error,
+    addProject,
+    updateProject,
+    deleteProject,
+    getProjectById,
+  };
 
   return <ProjectsContext.Provider value={value}>{children}</ProjectsContext.Provider>;
 }

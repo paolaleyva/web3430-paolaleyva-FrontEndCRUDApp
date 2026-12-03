@@ -5,7 +5,7 @@ import { projectFields } from "../config/projectFields";
 // project list page ("/list")
 // heading + Add Project button + table with Edit/Delete buttons on each row
 export default function ProjectList() {
-  const { projects, deleteProject } = useProjects();
+  const { projects, loading, error, deleteProject } = useProjects();
   const navigate = useNavigate(); // lets me change pages from a button click
 
   return (
@@ -17,7 +17,12 @@ export default function ProjectList() {
         Add Project
       </button>
 
-      {projects.length === 0 ? (
+      {/* while the API is loading / if it failed / if there's nothing yet */}
+      {loading ? (
+        <p>Loading projects...</p>
+      ) : error ? (
+        <p className="error">{error}</p>
+      ) : projects.length === 0 ? (
         <p>No projects yet. Click Add Project to make one.</p>
       ) : (
         <table className="project-table">
@@ -35,7 +40,7 @@ export default function ProjectList() {
           <tbody>
             {/* one row per project - key needs to be unique so React can track rows */}
             {projects.map((project) => (
-              <tr key={project.id}>
+              <tr key={project._id ?? project.id}>
                 {projectFields.map((field) => (
                   <td key={field.name}>{project[field.name]}</td>
                 ))}

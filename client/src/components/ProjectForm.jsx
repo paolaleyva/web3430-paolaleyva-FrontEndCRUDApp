@@ -16,19 +16,41 @@ function getNextId(projects) {
   return Math.max(...projects.map((project) => Number(project.id))) + 1;
 }
 
+// this outer part just waits for the projects to load before showing the form.
+// why: useState only uses its starting value on the FIRST render. if the form
+// rendered before the API answered, it'd start blank and never fill in
+// (happens when you refresh while on /project/2)
 export default function ProjectForm() {
   const { id } = useParams();
   const isEditing = Boolean(id); // if there's an id we're editing
-  const navigate = useNavigate();
-  const { projects, addProject, updateProject, getProjectById } = useProjects();
+  const { projects, loading, error, getProjectById } = useProjects();
+
+  if (loading) {
+    return <p className="page">Loading...</p>;
+  }
+  if (error) {
+    return <p className="page error">{error}</p>;
+  }
 
   const existingProject = isEditing ? getProjectById(id) : null;
 
+  // someone typed a bad id in the URL
+  if (isEditing && !existingProject) {
+    return <p className="page">That project couldn't be found.</p>;
+  }
+
   // editing -> start with the project's current values
   // adding  -> start blank but with the next id already filled in
-  const [formData, setFormData] = useState(
-    existingProject ?? { ...emptyProject, id: getNextId(projects) }
-  );
+  const initialData = existingProject ?? { ...emptyProject, id: getNextId(projects) };
+
+  return <ProjectFormFields isEditing={isEditing} id={id} initialData={initialData} />;
+}
+
+// the actual form - only renders once the data is ready
+function ProjectFormFields({ isEditing, id, initialData }) {
+  const navigate = useNavigate();
+  const { addProject, updateProject } = useProjects();
+  const [formData, setFormData] = useState(initialData);
 
   // one handler for all inputs - works because each input's name
   // matches a key in formData (title, description, etc.)
@@ -47,11 +69,6 @@ export default function ProjectForm() {
     }
 
     navigate("/list"); // back to the table
-  }
-
-  // someone typed a bad id in the URL
-  if (isEditing && !existingProject) {
-    return <p className="page">That project couldn't be found.</p>;
   }
 
   return (

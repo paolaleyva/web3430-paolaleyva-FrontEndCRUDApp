@@ -1,0 +1,25 @@
+// all the fetch calls to the backend live in this file
+// the backend is the Node/Express/MongoDB server running on port 8080.
+// the URL is just "/api/projects" (no localhost:8080) because vite.config.js
+// proxies /api requests to 8080 - that way the browser doesn't block them (CORS)
+//
+// heads up: MongoDB gives every project an `_id` - the update/delete
+// URLs need that one, NOT our own `id` field
+
+const BASE_URL = "/api/projects";
+
+// helper: throws an error if the server sends back an error status,
+// otherwise returns the JSON (or null if the response is empty)
+async function handleResponse(response) {
+  if (!response.ok) {
+    throw new Error(`Request failed: ${response.status} ${response.statusText}`);
+  }
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
+}
+
+// GET all projects -> array like [{ _id, id, title, description }, ...]
+export async function getProjects() {
+  const response = await fetch(BASE_URL);
+  return handleResponse(response);
+}
